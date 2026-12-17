@@ -1,5 +1,15 @@
 # CRIO 2.0.0
 
+* First tagged release. It bundles the changes listed under 1.1.1, 1.1.2 and 1.1.3 below,
+  which were not released separately.
+* The major version marks changes that affect existing results or code:
+  * nutrient adequacy ratios are lower, because aquatic foods are no longer counted about
+    nine times (1.1.1); RNI data and nutrient plots need to be regenerated;
+  * `row_countries` is now a function, `row_countries()` (1.1.1);
+  * `get_hunger()` drops countries without hunger results and `load_crio_data()` drops
+    `GRL` by default (1.1.1);
+  * regional aggregates are now scored on `CALORIES-ADER` (1.1.2).
+
 # CRIO 1.1.3
 
 * Alternative figures that show, of the B4T runs, only the one with B4T in all six CG

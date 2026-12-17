@@ -100,7 +100,7 @@ b4t <- build_b4t_comparisons(specs)
 ## Known limitations
 
 - Hunger: the hunger module floors the share at risk at 1%, scaled to each country's FAO 2020 numbers, so countries flatten at a country-specific minimum and scenario differences below it are not resolved.
-- Nutrients: availability (supply), not intake. Aquatic food nutrient values are generic placeholders (`aquatic_nutrient_per_kg`).
+- Nutrients: availability (supply), not intake. Aquatic nutrient contents come from `Nutrients_per_kg.gdx`; the generic placeholders (`aquatic_nutrient_per_kg`) are only a fallback. `c-shrimp`, `c-Salmon` and `c-Tuna` have no demand or food availability in IMPACT results, so only six aquatic commodities enter nutrient calculations.
 - B4T runs exist only under SSP3-MRI.
 
 ## Authors
