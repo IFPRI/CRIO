@@ -10,7 +10,8 @@ scenario_id(gdx)
 \item{gdx}{GDX file path(s).}
 }
 \value{
-File name without folder and \code{.gdx} extension.
+File name without folder, \code{.gdx} extension and model-linkage
+prefix (\verb{GLB_SSP3-MRI-370-379.gdx} -> \code{SSP3-MRI-370-379}).
 }
 \description{
 Scenario id from a GDX file path

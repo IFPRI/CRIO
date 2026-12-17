@@ -3,7 +3,8 @@
 #' Line figure over time, one panel per region. Bands show the range across
 #' GCMs for each pathway (SSP x RCP, climate ensemble); the black line is the
 #' baseline; coloured lines are the B4T runs built on the baseline (same SSP,
-#' GCM and RCP); the dashed line is the target.
+#' GCM and RCP); the dashed line is the target (two dashed lines for a band
+#' target: floor and ceiling).
 #'
 #' Note: if all GCMs give the same value (e.g. hunger at the model's floor),
 #' a band has zero width and is not visible.
@@ -12,9 +13,12 @@
 #' @param value_col Column with the indicator value.
 #' @param threshold,threshold_col Fixed or dynamic target. A dynamic target
 #'   follows the baseline's values over time.
+#' @param upper Optional fixed ceiling of a band target, drawn as a second
+#'   dashed line.
 #' @param regions Region codes: CG regions and/or countries (e.g. `c("NGA", "IND")`).
 #' @param b4t_show `"all"`: all 7 B4T runs; `"own"`: B4T in the panel's own CG
-#'   region + B4T in all CG regions.
+#'   region + B4T in all CG regions; `"cg6"`: only the run with B4T in all six
+#'   CG regions (labelled "B4T in only CG6").
 #' @param ref_value Optional extra horizontal reference line (dotted), e.g.
 #'   the RNI when the target is a multiple of it.
 #' @param ref_label Name of the reference line in the subtitle.
@@ -31,8 +35,9 @@ plot_target_trajectories <- function(df,
                                      value_col,
                                      threshold = NULL,
                                      threshold_col = NULL,
+                                     upper = NULL,
                                      regions = c(b4t_regions, "WLD"),
-                                     b4t_show = c("all", "own"),
+                                     b4t_show = c("all", "own", "cg6"),
                                      ref_value = NULL,
                                      ref_label = "reference",
                                      baseline_id = crio_baseline_id,
@@ -72,6 +77,11 @@ plot_target_trajectories <- function(df,
             filter(b4t == "All CG regions" | b4t == own_cg_region(region, mapping)) |>
             mutate(b4t = if_else(b4t == "All CG regions", "All CG regions", "Own CG region"))
         b4t_cols <- c("Own CG region" = "#D95F02", "All CG regions" = "#7570B3")
+    } else if (b4t_show == "cg6") {
+        b4t_runs <- b4t_runs |>
+            filter(b4t == "All CG regions") |>
+            mutate(b4t = .cg6_label)
+        b4t_cols <- stats::setNames("#E7298A", .cg6_label)   # magenta: stands out from the black baseline and the bands
     } else {
         b4t_cols <- stats::setNames(RColorBrewer::brewer.pal(length(b4t_levels), "Dark2"), b4t_levels)
     }
@@ -80,19 +90,30 @@ plot_target_trajectories <- function(df,
     p <- ggplot() +
         geom_ribbon(data = band, aes(x = year, ymin = lo, ymax = hi, fill = pathway), alpha = 0.3) +
         geom_line(data = base, aes(x = year, y = thr), linetype = "dashed", colour = "grey30") +
+        { if (!is.null(upper)) geom_hline(yintercept = upper, linetype = "dashed", colour = "grey30") } +
         { if (!is.null(ref_value)) geom_hline(yintercept = ref_value, linetype = "dotted", colour = "grey30") } +
         geom_line(data = base, aes(x = year, y = val), colour = "black", linewidth = 1.2) +
         geom_line(data = b4t_runs, aes(x = year, y = val, colour = b4t), linewidth = 0.6) +
-        scale_fill_manual(values = .pathway_palette(band$pathway), name = "Range across GCMs") +
-        scale_colour_manual(values = b4t_cols, name = paste0("B4T implemented in (", baseline_id, ")")) +
+        scale_fill_manual(values = .pathway_palette(band$pathway), name = "Range across GCMs",
+                          guide = guide_legend(order = 2)) +
+        scale_colour_manual(values = b4t_cols,
+                            name = if (b4t_show == "cg6") NULL
+                                   else paste0("B4T implemented in (", baseline_id, ")"),
+                            guide = guide_legend(order = 1)) +
         scale_y_continuous(labels = value_labeller) +
         facet_wrap(~ region, scales = "free_y", labeller = as_labeller(.region_labels(regions, mapping))) +
         labs(title = title,
-             subtitle = paste0("Black: baseline (", baseline_id, "). Dashed: target.",
+             subtitle = paste0("Black: baseline (", baseline_id, "). Dashed: ",
+                               if (is.null(upper)) "target." else "target band (floor and ceiling).",
                                if (!is.null(ref_value)) paste0(" Dotted: ", ref_label, ".")),
              x = NULL, y = indicator_label) +
         theme_minimal() +
         theme(legend.position = "bottom", legend.box = "vertical")
+
+    # One B4T line: its key sits on the same row, before the pathway bands
+    if (b4t_show == "cg6") {
+        p <- p + theme(legend.box = "horizontal", legend.spacing.x = unit(0.6, "cm"))
+    }
 
     .save_plot(p, save, outfile, plotdir, width, height)
 }
@@ -114,6 +135,7 @@ plot_spec_trajectories <- function(spec, ...) {
         value_col = spec$value_col,
         threshold = spec$threshold,
         threshold_col = spec$threshold_col,
+        upper = spec$upper,
         ref_value = spec$ref_value,
         ref_label = spec$ref_label %||% "reference",
         indicator_label = spec$label,
@@ -126,9 +148,12 @@ plot_spec_trajectories <- function(spec, ...) {
 #'
 #' Puts all indicators on one scale: gap = (value - target) / target for
 #' "below" targets and (target - value) / target for "above" targets, so a
-#' positive gap is short of target and zero or negative is target met. Lines are the baseline;
+#' positive gap is short of target and zero or negative is target met. For a
+#' "band" target the gap is positive below the floor (as a share of the floor)
+#' or above the ceiling (as a share of the ceiling). Lines are the baseline;
 #' markers are B4T in the panel's own CG region (open circle) and in all CG
 #' regions (cross). WLD and countries outside CG regions have no own-region run.
+#' With `b4t_show = "cg6"` only the run with B4T in all six CG regions is marked.
 #'
 #' @param specs Indicator specs (see [indicator_specs()]).
 #' @param regions Region codes: CG regions and/or countries.
@@ -136,6 +161,8 @@ plot_spec_trajectories <- function(spec, ...) {
 #'   gap in `target_year` is above this value (e.g. -0.1 = short of target or
 #'   within 10 percent of it). Drops indicators far above target that squash the axis.
 #' @param target_year Year used by `keep_above`.
+#' @param b4t_show `"own"`: markers for B4T in the panel's own CG region and in
+#'   all CG regions; `"cg6"`: only B4T in all six CG regions ("B4T in only CG6").
 #' @param baseline_id Baseline scenario id.
 #' @param mapping GFSir mapping file (for country -> CG region).
 #' @param title Plot title.
@@ -147,6 +174,7 @@ plot_gap_overview <- function(specs,
                               regions = c(b4t_regions, "WLD"),
                               keep_above = NULL,
                               target_year = 2050,
+                              b4t_show = c("own", "cg6"),
                               baseline_id = crio_baseline_id,
                               mapping = "mappingCG6.xlsx",
                               title = "Distance to target",
@@ -155,7 +183,9 @@ plot_gap_overview <- function(specs,
                               plotdir = ".",
                               width = 12,
                               height = 8) {
+    b4t_show <- match.arg(b4t_show)
     base_name <- paste0("Baseline (", baseline_id, ")")
+    all_name  <- if (b4t_show == "cg6") .cg6_label else "B4T in all CG regions"
 
     d <- lapply(names(specs), function(k) {
         s <- specs[[k]]
@@ -163,16 +193,17 @@ plot_gap_overview <- function(specs,
             filter(region %in% regions,
                    id == baseline_id |
                        (climate_counterpart(id) == baseline_id &
-                            (b4t == "All CG regions" | b4t == own_cg_region(region, mapping)))) |>
+                            (b4t == "All CG regions" |
+                                 (b4t_show == "own" & b4t == own_cg_region(region, mapping))))) |>
             mutate(
                 year = as.numeric(as.character(yrs)),
                 val = .data[[s$value_col]],
                 thr = if (is.null(s$threshold_col)) s$threshold else .data[[s$threshold_col]],
-                gap = if (s$direction == "below") (val - thr) / thr else (thr - val) / thr,
+                gap = .target_rel_gap(val, thr, s$direction, s$upper),
                 indicator = trimws(gsub("availability", "", s$short_label %||% s$label)),
                 scenario = case_when(
                     id == baseline_id ~ base_name,
-                    b4t == "All CG regions" ~ "B4T in all CG regions",
+                    b4t == "All CG regions" ~ all_name,
                     .default = "B4T in own region"
                 )
             ) |>
@@ -198,7 +229,10 @@ plot_gap_overview <- function(specs,
     d_base <- d |> filter(scenario == base_name)
     d_b4t  <- d |> filter(scenario != base_name)
 
-    subtitle <- paste("Lines = baseline; markers = B4T runs.", subtitle)
+    subtitle <- paste(if (b4t_show == "cg6") paste0("Lines = baseline; markers = ", .cg6_label, ".")
+                      else "Lines = baseline; markers = B4T runs.", subtitle)
+    shapes <- stats::setNames(c(1, 4), c("B4T in own region", all_name))   # open circle, cross
+    if (b4t_show == "cg6") shapes <- shapes[all_name]
 
     p <- ggplot(mapping = aes(x = year, y = gap, colour = indicator)) +
         annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = .col_good, alpha = 0.08) +
@@ -206,10 +240,7 @@ plot_gap_overview <- function(specs,
         geom_line(data = d_base, linewidth = 0.6) +
         geom_point(data = d_b4t, aes(shape = scenario), size = 1.8, stroke = 0.7) +
         scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-        scale_shape_manual(values = c("B4T in own region" = 1,       # open circle
-                                      "B4T in all CG regions" = 4),  # cross
-                           breaks = c("B4T in own region", "B4T in all CG regions"),
-                           name = NULL) +
+        scale_shape_manual(values = shapes, breaks = names(shapes), name = NULL) +
         facet_wrap(~ region, scales = "free_y", labeller = as_labeller(.region_labels(regions, mapping))) +
         labs(title = title,
              subtitle = stringr::str_wrap(subtitle, 140),

@@ -9,7 +9,8 @@ build_b4t_comparison(
   value_col,
   threshold = NULL,
   threshold_col = NULL,
-  direction = c("below", "above"),
+  direction = c("below", "above", "band"),
+  upper = NULL,
   target_year = 2050
 )
 }
@@ -18,9 +19,12 @@ build_b4t_comparison(
 
 \item{value_col}{Column with the indicator value.}
 
-\item{threshold, threshold_col}{Fixed or dynamic target.}
+\item{threshold, threshold_col}{Fixed or dynamic target (the floor of a band).}
 
-\item{direction}{\code{"below"} or \code{"above"} the target is good.}
+\item{direction}{\code{"below"} or \code{"above"} the target is good, or \code{"band"}:
+from the target up to \code{upper}.}
+
+\item{upper}{Fixed ceiling of a \code{"band"} target.}
 
 \item{target_year}{Year compared.}
 }
@@ -33,6 +37,7 @@ and target status change.
 Each B4T run against the climate run with the same SSP, GCM and RCP
 (\code{\link[=climate_counterpart]{climate_counterpart()}}, e.g. \code{SSP3-MRI-370-WCA} vs \code{SSP3-MRI-370-379})
 in \code{target_year}, so B4T runs under any scenario are handled.
-\code{gap} = distance from target (0 if met); \code{gap_closed} = share of the
+\code{gap} = distance from target (0 if met; for a \code{"band"} target the shortfall
+below the floor or the excess above \code{upper}); \code{gap_closed} = share of the
 counterfactual's gap closed by B4T (NA if it already meets the target).
 }

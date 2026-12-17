@@ -21,3 +21,9 @@ segment with the CG region where B4T is implemented (\code{CWANA}, \code{ESA}, .
 \code{CG6} = all CG regions). Any SSP (1-5), GCM and RCP is picked up; you can
 also pass your own vector of files to the readers instead.
 }
+\details{
+File names may carry a model-linkage prefix ending in \verb{_}, e.g.
+\code{GLB_SSP3-MRI-370-379} for GLOBE-linked runs. The prefix is only part of
+the file name: \code{\link[=scenario_id]{scenario_id()}} drops it, so ids, pathways and plots are the
+same as for unprefixed runs.
+}

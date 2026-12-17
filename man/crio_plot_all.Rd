@@ -19,8 +19,9 @@ crio_plot_all(
   water_threshold = 1,
   keep_above = -0.1,
   b4t_map_scenario = "All CG regions",
-  b4t_show_regions = c("all", "own"),
-  b4t_show_countries = c("own", "all"),
+  b4t_show_regions = c("all", "own", "cg6"),
+  b4t_show_countries = c("own", "all", "cg6"),
+  b4t_only_cg6 = FALSE,
   baseline_id = crio_baseline_id,
   target_year = 2050,
   subdirs = TRUE,
@@ -57,8 +58,16 @@ crio_plot_all(
 
 \item{b4t_show_regions, b4t_show_countries}{B4T lines in trajectory figures for
 \code{regions} and \code{countries}: \code{"all"} = all 7 B4T runs; \code{"own"} = B4T in the
-panel's own CG region + all CG regions. Defaults: \code{"all"} for regions,
-\code{"own"} for countries.}
+panel's own CG region + all CG regions; \code{"cg6"} = only B4T in all six CG
+regions. Defaults: \code{"all"} for regions, \code{"own"} for countries.}
+
+\item{b4t_only_cg6}{\code{TRUE} makes the alternative set of figures that shows,
+of the B4T runs, only the one with B4T in all six CG regions ("B4T in only
+CG6"): trajectories, quantities, overviews, B4T heatmaps and gap-closed
+bars. They go to folders (or, with \code{subdirs = FALSE}, files) with the
+suffix \verb{_cg6}, so the standard figures are kept. Figure types without B4T
+runs (\code{maps}, \code{pct_hits}, \code{rules}) and the B4T gap maps (one run by
+construction) are not repeated.}
 
 \item{baseline_id}{Baseline scenario id.}
 

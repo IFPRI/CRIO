@@ -9,6 +9,7 @@ plot_b4t_gap_closed(
   regions = c(b4t_regions, "WLD"),
   indicator_label = "target",
   baseline_id = crio_baseline_id,
+  b4t_runs = NULL,
   title = NULL,
   save = FALSE,
   outfile = NULL,
@@ -26,6 +27,9 @@ plot_b4t_gap_closed(
 
 \item{baseline_id}{Climate run whose B4T runs are shown.}
 
+\item{b4t_runs}{B4T runs to show, from \link{b4t_levels}; \code{NULL} = all.
+\code{"All CG regions"} alone is titled "B4T in only CG6".}
+
 \item{title}{Plot title.}
 
 \item{save, outfile, plotdir, width, height}{Saving options.}
@@ -34,5 +38,7 @@ plot_b4t_gap_closed(
 A ggplot.
 }
 \description{
-Bar chart, one panel per region.
+Bar chart, one panel per region. With a single run in \code{b4t_runs} there is
+one bar per region in one panel instead, with the value on each bar; a
+region without a bar already meets the target in the baseline.
 }

@@ -23,4 +23,7 @@ hunger results are kept.
 Note: the hunger module floors the share at risk at 1 percent, scaled to each
 country's FAO 2020 numbers, so countries can flatten at a country-specific
 minimum (e.g. ~3.3 percent for CIV).
+
+Countries without hunger results (0 in every year and scenario, e.g. CHM,
+USA) are dropped, see \code{\link[=drop_no_hunger]{drop_no_hunger()}}.
 }

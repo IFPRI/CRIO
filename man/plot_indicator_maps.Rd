@@ -12,11 +12,14 @@ plot_indicator_maps(
   baseline_id = crio_baseline_id,
   threshold = NULL,
   threshold_col = NULL,
-  direction = c("below", "above"),
+  direction = c("below", "above", "band"),
+  upper = NULL,
   indicator_label,
   value_labeller = scales::percent_format(accuracy = 1),
   target_year = 2050,
   baseline_year = 2025,
+  target_label = NULL,
+  mapping = "mappingCG6.xlsx",
   save = FALSE,
   outfile = NULL,
   plotdir = ".",
@@ -37,13 +40,26 @@ plot_indicator_maps(
 
 \item{threshold, threshold_col}{Fixed or dynamic target (see \code{\link[=build_pathway_analysis]{build_pathway_analysis()}}).}
 
-\item{direction}{\code{"below"} or \code{"above"} the target is good.}
+\item{direction}{\code{"below"} or \code{"above"} the target is good, or \code{"band"}:
+from the target up to \code{upper}. For a band the scales of A and B run from
+brown (below the floor) through white (in the band) to green (above the
+ceiling), as for an \code{"above"} target.}
+
+\item{upper}{Fixed ceiling of a \code{"band"} target.}
 
 \item{indicator_label}{Label for titles and legends.}
 
 \item{value_labeller}{Label function for values.}
 
 \item{target_year, baseline_year}{Years for panels.}
+
+\item{target_label}{Target text for the subtitle of panels C and D
+("Target: ..."), e.g. the \code{target_label} of \code{\link[=indicator_specs]{indicator_specs()}}. Default:
+\code{direction} and the labelled \code{threshold}, e.g. \code{"below 5\%"}, or "the
+country-specific requirement" for \code{threshold_col}.}
+
+\item{mapping}{GFSir mapping file name; countries outside its CG regions
+are greyed out (see \code{\link[=row_countries]{row_countries()}}).}
 
 \item{save, outfile, plotdir, width, height}{Saving options.}
 }
@@ -54,9 +70,13 @@ A ggarrange object.
 (A) baseline value in \code{baseline_year}; (B) mean across scenarios in
 \code{target_year}; (C) baseline distance from target in \code{target_year};
 (D) percent of scenarios hitting the target. Rest-of-world countries
-(\link{row_countries}) are greyed out.
+(\code{\link[=row_countries]{row_countries()}}: outside the six CG regions) are greyed out.
 }
 \details{
-With a fixed \code{threshold} the value scales diverge at the target; with a
-dynamic \code{threshold_col} they use a simple gradient.
+With a fixed \code{threshold} the value scales (A, B) diverge at the target:
+white is the target, which is marked on the legend. With a dynamic
+\code{threshold_col} they use a simple gradient. For a \code{"band"} target panels A
+and B show the signed distance from the band instead of the value
+(negative = below the floor, positive = above the ceiling), so that white
+is exactly "inside the band" for every country, whatever its floor.
 }

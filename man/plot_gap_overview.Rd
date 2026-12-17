@@ -9,6 +9,7 @@ plot_gap_overview(
   regions = c(b4t_regions, "WLD"),
   keep_above = NULL,
   target_year = 2050,
+  b4t_show = c("own", "cg6"),
   baseline_id = crio_baseline_id,
   mapping = "mappingCG6.xlsx",
   title = "Distance to target",
@@ -30,6 +31,9 @@ within 10 percent of it). Drops indicators far above target that squash the axis
 
 \item{target_year}{Year used by \code{keep_above}.}
 
+\item{b4t_show}{\code{"own"}: markers for B4T in the panel's own CG region and in
+all CG regions; \code{"cg6"}: only B4T in all six CG regions ("B4T in only CG6").}
+
 \item{baseline_id}{Baseline scenario id.}
 
 \item{mapping}{GFSir mapping file (for country -> CG region).}
@@ -44,7 +48,10 @@ A ggplot.
 \description{
 Puts all indicators on one scale: gap = (value - target) / target for
 "below" targets and (target - value) / target for "above" targets, so a
-positive gap is short of target and zero or negative is target met. Lines are the baseline;
+positive gap is short of target and zero or negative is target met. For a
+"band" target the gap is positive below the floor (as a share of the floor)
+or above the ceiling (as a share of the ceiling). Lines are the baseline;
 markers are B4T in the panel's own CG region (open circle) and in all CG
 regions (cross). WLD and countries outside CG regions have no own-region run.
+With \code{b4t_show = "cg6"} only the run with B4T in all six CG regions is marked.
 }

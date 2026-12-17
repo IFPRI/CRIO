@@ -11,7 +11,9 @@ A tibble with columns \code{cmdty}, \code{Nutrients} and \code{value}.
 aquatic_nutrient_per_kg
 }
 \description{
-Aquatic commodities are missing from \code{Nutrients_per_kg.gdx}. These are
+Fallback for aquatic species not covered by \code{Nutrients_per_kg.gdx} (see
+\link{aquatic_gdx_codes}); \code{\link[=get_nutrient_adequacy]{get_nutrient_adequacy()}} uses the GDX values where
+they exist. These are
 rough, globally generic approximations (same value for every country),
 informed by FAO/INFOODS uFiSh ranges and USDA food composition data for
 representative species in each IMPACT aquatic category.

@@ -6,17 +6,19 @@
 \usage{
 load_crio_data(
   files,
-  nutrients_gdx,
+  nutrients_gdx = crio_nutrients_gdx(),
   faostat_csv,
   sets_xlsx,
   mapping = "mappingCG6.xlsx",
-  baseline_id = crio_baseline_id
+  baseline_id = crio_baseline_id,
+  drop = "GRL"
 )
 }
 \arguments{
 \item{files}{Scenario GDX files (see \code{\link[=list_scenarios]{list_scenarios()}}).}
 
-\item{nutrients_gdx}{Path to \code{Nutrients_per_kg.gdx}.}
+\item{nutrients_gdx}{Path to \code{Nutrients_per_kg.gdx}. Defaults to the copy shipped
+with CRIO (see \code{\link[=crio_nutrients_gdx]{crio_nutrients_gdx()}}).}
 
 \item{faostat_csv}{Path to the FAOSTAT Food Security csv (for ADER).}
 
@@ -25,6 +27,9 @@ load_crio_data(
 \item{mapping}{GFSir mapping file name.}
 
 \item{baseline_id}{Baseline scenario id; its GDX supplies \code{MinKCAL}.}
+
+\item{drop}{Regions removed from every dataset (see \code{\link[=drop_regions]{drop_regions()}}).
+Default \code{"GRL"}; \code{NULL} keeps everything.}
 }
 \value{
 A named list: \code{hunger}, \code{fruits_and_vegetables}, \code{calories},

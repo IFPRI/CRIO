@@ -20,5 +20,6 @@ Total calories with \code{ader} and \code{hits_target}.
 }
 \description{
 ADER comes from FAOSTAT Food Security and is extended to future years with
-a linear trend per country.
+a linear trend per country. It is by country only; \code{\link[=add_regional_ader]{add_regional_ader()}}
+adds population-weighted values for regional aggregates.
 }

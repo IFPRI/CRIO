@@ -10,7 +10,9 @@
 #' @param threshold Fixed target value.
 #' @param threshold_col Column with a region/year-specific target (dynamic
 #'   target, e.g. `"minKCAL"` or `"ader"`). Use instead of `threshold`.
-#' @param direction `"below"`: hitting means value < target; `"above"`: value > target.
+#' @param direction `"below"`: hitting means value < target; `"above"`: value > target;
+#'   `"band"`: target (floor) <= value <= `upper`.
+#' @param upper Fixed ceiling of a `"band"` target.
 #' @param target_year Year evaluated.
 #' @param predictors Scenario columns used by the trees.
 #'
@@ -21,21 +23,19 @@ build_pathway_analysis <- function(df,
                                    value_col,
                                    threshold = NULL,
                                    threshold_col = NULL,
-                                   direction = c("below", "above"),
+                                   direction = c("below", "above", "band"),
+                                   upper = NULL,
                                    target_year = 2050,
                                    predictors = c("pathway", "warming")) {
     direction <- match.arg(direction)
-    .check_threshold(threshold, threshold_col)
+    .check_threshold(threshold, threshold_col, direction, upper)
 
     df_year <- df |>
         filter(yrs == target_year) |>
         mutate(
             thr = if (is.null(threshold_col)) threshold else .data[[threshold_col]],
-            hits_target = if (direction == "below") {
-                as.factor(if_else(.data[[value_col]] < thr, 1, 0))
-            } else {
-                as.factor(if_else(.data[[value_col]] > thr, 1, 0))
-            }
+            hits_target = as.factor(if_else(
+                .target_hit(.data[[value_col]], thr, direction, upper), 1, 0))
         )
 
     summary_tbl <- df_year |>

@@ -31,6 +31,23 @@ own_cg_region <- function(r, mapping = "mappingCG6.xlsx") {
     if_else(r %in% b4t_regions, r, lookup$cg_region[match(r, lookup$cty)])
 }
 
+#' Rest-of-world countries
+#'
+#' Countries that are in none of the six CG regions ([b4t_regions]) of the
+#' mapping file. They are greyed out on maps.
+#'
+#' @param codes Country codes to check, e.g. the `NEW_REGION` column of the
+#'   region map.
+#' @param mapping GFSir mapping file name.
+#'
+#' @return The `codes` that are outside all CG regions.
+#' @export
+row_countries <- function(codes, mapping = "mappingCG6.xlsx") {
+    cg <- cg_lookup(mapping)$cty
+    if (length(cg) == 0) stop("No CG region countries found in ", mapping)
+    setdiff(unique(as.character(codes)), as.character(cg))
+}
+
 # Facet strip labels: countries get their CG region, e.g. "NGA (WCA)"
 .region_labels <- function(regions, mapping = "mappingCG6.xlsx") {
     own <- own_cg_region(regions, mapping)

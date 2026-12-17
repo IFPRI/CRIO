@@ -6,7 +6,7 @@ library(dplyr)
 
 # Paths ----
 scendir       <- "C:/EPTD/Modeling/2026 Entropy Fix/f_wasteFix/OutputFiles/Scenarios/RIO/"
-nutrients_gdx <- "C:/EPTD/Modeling/Hunger/InputFiles/Nutrients_per_kg.gdx"
+nutrients_gdx <- crio_nutrients_gdx()   # copy shipped with CRIO
 faostat_csv   <- "C:/Local/Work/IFPRI/2026 Research Investment Opportunities (RIO) Report/datasets/FAOSTAT Food Security/Food_Security_Data_E_All_Data_(Normalized).csv"
 sets_xlsx     <- "C:/EPTD/Modeling/EntropyCode/Entropy_with_IMPACT3_Data/InputFiles/Sets.xlsx"
 cty_shp       <- "C:/EPTD/Modeling/impactmodeldrivers_Git/DriverAssumptions/Shapefiles/IMPACT-Regions/IMPACT_Regions_159.shp"

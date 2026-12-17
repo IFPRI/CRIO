@@ -7,10 +7,11 @@
 plot_b4t_heatmap(
   cmp,
   regions = c(b4t_regions, "WLD"),
-  direction = c("below", "above"),
+  direction = c("below", "above", "band"),
   delta_labeller = scales::label_number(accuracy = 0.01, style_positive = "plus"),
   pct_labeller = scales::percent_format(accuracy = 0.01, style_positive = "plus"),
   baseline_id = crio_baseline_id,
+  b4t_runs = NULL,
   title = NULL,
   save = FALSE,
   outfile = NULL,
@@ -24,12 +25,16 @@ plot_b4t_heatmap(
 
 \item{regions}{Region codes (rows).}
 
-\item{direction}{\code{"below"} or \code{"above"} the target is good (sets colours).}
+\item{direction}{\code{"below"} or \code{"above"} the target is good (sets colours);
+\code{"band"} is coloured like \code{"above"}.}
 
 \item{delta_labeller, pct_labeller}{Label functions for absolute and percent change.}
 
 \item{baseline_id}{Climate run whose B4T runs are shown (B4T runs are
 compared with this run).}
+
+\item{b4t_runs}{B4T runs to show (columns), from \link{b4t_levels}; \code{NULL} = all.
+\code{"All CG regions"} alone gives one column, labelled "B4T in only CG6".}
 
 \item{title}{Plot title.}
 

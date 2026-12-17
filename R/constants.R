@@ -26,18 +26,10 @@ b4t_levels <- c(b4t_regions, "All CG regions")
 #' @export
 food_groups <- c("ASF", "CER", "RTB", "PUL", "F&V", "O&S", "MLS", "OTH")
 
-#' Rest-of-world countries greyed out on maps
-#'
-#' @format A character vector of IMPACT region codes.
-#' @export
-row_countries <- c("ALB", "AUS", "AUT", "BGR", "BLR", "BLT", "BLX", "CAN", "CHP",
-                   "CZE", "DEU", "DNK", "FNP", "FRP", "GRC", "GRL", "HRV", "HUN",
-                   "IRL", "ISL", "ITP", "JPN", "KOR", "MDA", "NLD", "NOR", "NZL",
-                   "OBN", "POL", "PRT", "ROU", "RUS", "SPP", "SVK", "SVN", "SWE",
-                   "UKP", "UKR", "USA")
-
 # Colours: "good" / "bad" direction relative to a target
 .col_good <- "#1B9E77"
+# Name of the run with B4T in all six CG regions in the figures that show only that run
+.cg6_label <- "B4T in only CG6"
 .col_bad  <- "#A6761D"
 
 # Range bands by pathway (see default_pathways)

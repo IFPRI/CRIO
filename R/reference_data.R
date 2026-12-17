@@ -82,9 +82,48 @@ fat_kcal_share <- tibble::tribble(
     "ASF-Aquatic Food",          0.30,            "average across fish/shellfish, highly variable by species (white fish <5%, fatty fish like salmon >50%)"
 )
 
+#' Nutrient content data shipped with CRIO
+#'
+#' Path to the `Nutrients_per_kg.gdx` bundled with the package
+#' (`inst/extdata`). It is a copy of the Hunger model input
+#' (`Hunger/InputFiles/Nutrients_per_kg.gdx`, identical to the file in
+#' HuNuIMPACT `extdata`, dated June 2024), so nutrient calculations do not
+#' depend on a path outside the package. It holds nutrient content per kg by
+#' commodity for IMPACT countries (`Nutrients_per_kg_cty`), CG regions
+#' (`_CG6`), developed/developing (`_DVDDVG`) and the world (`_WLD`).
+#'
+#' Pass another file as `nutrients_gdx` to [load_crio_data()] or
+#' [get_nutrient_adequacy()] to use different nutrient contents.
+#'
+#' @return The file path.
+#' @export
+crio_nutrients_gdx <- function() {
+    path <- system.file("extdata", "Nutrients_per_kg.gdx", package = "CRIO")
+    if (!nzchar(path)) stop("Nutrients_per_kg.gdx not found in the CRIO installation")
+    path
+}
+
+#' Aquatic commodity codes in `Nutrients_per_kg.gdx`
+#'
+#' `Nutrients_per_kg.gdx` holds country-specific nutrient contents for six
+#' aquatic groups under older codes. Names are the current IMPACT commodity
+#' codes, values the codes used in the GDX. These six are the aquatic
+#' commodities with food availability in IMPACT.
+#'
+#' @format A named character vector.
+#' @export
+aquatic_gdx_codes <- c("c-Crust"  = "c_Crust",
+                       "c-FrshD"  = "c_FrshD",
+                       "c-Mllsc"  = "c_Mllsc",
+                       "c-ODmrsl" = "c_Dmrsl",
+                       "c-OMarn"  = "c_Marn",
+                       "c-OPelag" = "c_Pelag")
+
 #' Placeholder nutrient values per kg for aquatic foods
 #'
-#' Aquatic commodities are missing from `Nutrients_per_kg.gdx`. These are
+#' Fallback for aquatic species not covered by `Nutrients_per_kg.gdx` (see
+#' [aquatic_gdx_codes]); [get_nutrient_adequacy()] uses the GDX values where
+#' they exist. These are
 #' rough, globally generic approximations (same value for every country),
 #' informed by FAO/INFOODS uFiSh ranges and USDA food composition data for
 #' representative species in each IMPACT aquatic category.

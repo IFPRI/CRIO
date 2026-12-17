@@ -36,8 +36,15 @@
 #' @param b4t_map_scenario B4T run mapped in the `b4t_gap` maps.
 #' @param b4t_show_regions,b4t_show_countries B4T lines in trajectory figures for
 #'   `regions` and `countries`: `"all"` = all 7 B4T runs; `"own"` = B4T in the
-#'   panel's own CG region + all CG regions. Defaults: `"all"` for regions,
-#'   `"own"` for countries.
+#'   panel's own CG region + all CG regions; `"cg6"` = only B4T in all six CG
+#'   regions. Defaults: `"all"` for regions, `"own"` for countries.
+#' @param b4t_only_cg6 `TRUE` makes the alternative set of figures that shows,
+#'   of the B4T runs, only the one with B4T in all six CG regions ("B4T in only
+#'   CG6"): trajectories, quantities, overviews, B4T heatmaps and gap-closed
+#'   bars. They go to folders (or, with `subdirs = FALSE`, files) with the
+#'   suffix `_cg6`, so the standard figures are kept. Figure types without B4T
+#'   runs (`maps`, `pct_hits`, `rules`) and the B4T gap maps (one run by
+#'   construction) are not repeated.
 #' @param baseline_id Baseline scenario id.
 #' @param target_year Year evaluated for maps, pathway analysis and B4T comparisons.
 #' @param subdirs Write each figure type to its own subfolder of `plotdir`.
@@ -62,14 +69,22 @@ crio_plot_all <- function(fulldata,
                           water_threshold = 1,
                           keep_above = -0.1,
                           b4t_map_scenario = "All CG regions",
-                          b4t_show_regions = c("all", "own"),
-                          b4t_show_countries = c("own", "all"),
+                          b4t_show_regions = c("all", "own", "cg6"),
+                          b4t_show_countries = c("own", "all", "cg6"),
+                          b4t_only_cg6 = FALSE,
                           baseline_id = crio_baseline_id,
                           target_year = 2050,
                           subdirs = TRUE,
                           format = "png") {
     b4t_show_regions   <- match.arg(b4t_show_regions)
     b4t_show_countries <- match.arg(b4t_show_countries)
+    if (b4t_only_cg6) {
+        b4t_show_regions <- b4t_show_countries <- "cg6"
+        plots <- intersect(plots, c("trajectories", "trajectories_countries", "quantities",
+                                    "overview", "b4t_heatmap", "b4t_gap"))
+    }
+    sfx      <- if (b4t_only_cg6) "_cg6" else ""
+    b4t_runs <- if (b4t_only_cg6) "All CG regions" else NULL
     specs <- specs %||% indicator_specs(fulldata, nut_threshold, water_threshold)
     main  <- attr(specs, "main") %||% names(specs)
 
@@ -80,7 +95,7 @@ crio_plot_all <- function(fulldata,
     if (length(unknown) > 0) stop("Unknown indicators: ", paste(unknown, collapse = ", "))
     specs <- specs[indicators]
 
-    if (any(c("maps", "b4t_gap") %in% plots) && is.null(ctymap)) {
+    if (any(c("maps", "b4t_gap") %in% plots) && is.null(ctymap) && !b4t_only_cg6) {
         warning("`ctymap` not supplied: skipping maps")
         plots <- setdiff(plots, "maps")
     }
@@ -97,12 +112,13 @@ crio_plot_all <- function(fulldata,
     }
 
     dir_for <- function(type) {
-        d <- if (subdirs) file.path(plotdir, type) else plotdir
+        d <- if (subdirs) file.path(plotdir, paste0(type, sfx)) else plotdir
         dir.create(d, showWarnings = FALSE, recursive = TRUE)
         d
     }
 
-    file_for <- function(k, suffix = "") paste0(k, suffix, ".", format)
+    # With subdirs the folder carries the "_cg6" suffix; without, the file does
+    file_for <- function(k, suffix = "") paste0(k, suffix, if (subdirs) "" else sfx, ".", format)
 
     # Pathway analysis (climate ensemble) ----
     analyses <- list()
@@ -113,7 +129,7 @@ crio_plot_all <- function(fulldata,
             analyses[[k]] <- attempt(paste("pathways", k), build_pathway_analysis(
                 df = filter_climate(s$df), value_col = s$value_col,
                 threshold = s$threshold, threshold_col = s$threshold_col,
-                direction = s$direction, target_year = target_year))
+                direction = s$direction, upper = s$upper, target_year = target_year))
         }
     }
 
@@ -127,8 +143,9 @@ crio_plot_all <- function(fulldata,
                 df = filter_climate(s$df), summary_tbl = analyses[[k]]$summary_tbl,
                 ctymap = ctymap, value_col = s$value_col, baseline_id = baseline_id,
                 threshold = s$threshold, threshold_col = s$threshold_col,
-                direction = s$direction, indicator_label = s$label,
+                direction = s$direction, upper = s$upper, indicator_label = s$label,
                 value_labeller = s$labeller, target_year = target_year,
+                target_label = s$target_label,
                 save = TRUE, outfile = file_for(k), plotdir = d))
         }
     }
@@ -211,6 +228,7 @@ crio_plot_all <- function(fulldata,
                 attempt(paste("overview", g, st), plot_gap_overview(
                     specs[groups[[g]]], regions = sets[[st]],
                     keep_above = if (g == "nutrients") keep_above else NULL,
+                    b4t_show = if (b4t_only_cg6) "cg6" else "own",
                     target_year = target_year, baseline_id = baseline_id,
                     title = paste0("Distance to target - ",
                                    if (g == "main") "diet, hunger and water indicators"
@@ -239,8 +257,10 @@ crio_plot_all <- function(fulldata,
             attempt(paste("b4t_heatmap", k), plot_b4t_heatmap(
                 cmp = b4t |> filter(indicator == k), regions = regions,
                 direction = s$direction, delta_labeller = s$delta_labeller,
-                baseline_id = baseline_id,
-                title = paste0(s$label, " - B4T change vs baseline (", target_year, ")"),
+                baseline_id = baseline_id, b4t_runs = b4t_runs,
+                title = paste0(s$label, " - ", if (b4t_only_cg6) .cg6_label else "B4T",
+                               " change vs baseline (", target_year, ")"),
+                width = if (b4t_only_cg6) 5.5 else 8,
                 save = TRUE, outfile = file_for(k, "_B4T_heatmap"), plotdir = d))
         }
     }
@@ -253,13 +273,14 @@ crio_plot_all <- function(fulldata,
             cmp <- b4t |> filter(indicator == k)
             attempt(paste("b4t_gap_closed", k), plot_b4t_gap_closed(
                 cmp, regions = regions, indicator_label = s$label, baseline_id = baseline_id,
+                b4t_runs = b4t_runs, width = if (b4t_only_cg6) 8 else 10, height = if (b4t_only_cg6) 5 else 6,
                 save = TRUE, outfile = file_for(k, "_B4T_gap_closed"), plotdir = d))
-            if (!is.null(ctymap)) {
+            if (!is.null(ctymap) && !b4t_only_cg6) {
                 attempt(paste("b4t_gap_maps", k), plot_b4t_gap_maps(
                     cmp, ctymap = ctymap, b4t_scenario = b4t_map_scenario, baseline_id = baseline_id,
-                    direction = s$direction, gap_labeller = s$labeller,
+                    direction = s$direction, upper = s$upper, gap_labeller = s$labeller,
                     delta_labeller = s$delta_labeller, indicator_label = s$label,
-                    target_year = target_year,
+                    target_year = target_year, target_label = s$target_label,
                     save = TRUE, outfile = file_for(k, "_B4T_gap_maps"), plotdir = d))
             }
         }

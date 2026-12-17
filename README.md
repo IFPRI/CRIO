@@ -70,7 +70,8 @@ Minimal example:
 library(CRIO)
 
 files    <- list_scenarios("path/to/Scenarios/RIO")
-fulldata <- load_crio_data(files, nutrients_gdx, faostat_csv, sets_xlsx)
+fulldata <- load_crio_data(files, faostat_csv = faostat_csv, sets_xlsx = sets_xlsx)
+# nutrient contents default to the copy shipped with CRIO (crio_nutrients_gdx())
 specs    <- indicator_specs(fulldata)
 
 # Hunger trajectories for selected countries

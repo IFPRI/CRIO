@@ -9,11 +9,14 @@ plot_b4t_gap_maps(
   ctymap,
   b4t_scenario = "All CG regions",
   baseline_id = crio_baseline_id,
-  direction = c("below", "above"),
+  direction = c("below", "above", "band"),
+  upper = NULL,
   gap_labeller = scales::label_number(),
   delta_labeller = scales::label_number(),
   indicator_label = "indicator",
   target_year = 2050,
+  target_label = NULL,
+  mapping = "mappingCG6.xlsx",
   save = FALSE,
   outfile = NULL,
   plotdir = ".",
@@ -30,7 +33,10 @@ plot_b4t_gap_maps(
 
 \item{baseline_id}{Climate run whose B4T runs are shown.}
 
-\item{direction}{\code{"below"} or \code{"above"} the target is good (sets colours of C).}
+\item{direction}{\code{"below"} or \code{"above"} the target is good (sets colours of C);
+\code{"band"} is coloured like \code{"above"}.}
+
+\item{upper}{Fixed ceiling of a \code{"band"} target (default target text only).}
 
 \item{gap_labeller}{Label function for gaps.}
 
@@ -40,6 +46,13 @@ plot_b4t_gap_maps(
 
 \item{target_year}{Year (titles).}
 
+\item{target_label}{Target text for the subtitle of panels A and B
+("Target: ..."). Default: \code{direction} and
+the labelled target from \code{cmp$thr}, or "the country-specific requirement".}
+
+\item{mapping}{GFSir mapping file name; countries outside its CG regions
+are greyed out (see \code{\link[=row_countries]{row_countries()}}).}
+
 \item{save, outfile, plotdir, width, height}{Saving options.}
 }
 \value{
@@ -47,5 +60,6 @@ A ggarrange object.
 }
 \description{
 (A) baseline gap; (B) gap under the B4T run; (C) change in value vs
-baseline; (D) share of the baseline gap closed.
+baseline; (D) share of the baseline gap closed. Rest-of-world countries
+(\code{\link[=row_countries]{row_countries()}}) are greyed out, as in \code{\link[=plot_indicator_maps]{plot_indicator_maps()}}.
 }

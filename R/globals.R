@@ -8,7 +8,8 @@ utils::globalVariables(c(
     "fat_kcal", "fat_kcal_total", "total_kcal", "sugar_kcal",
     "CTY", "minKCAL", "Item", "year", "ader", "CG6", "DVDDVG", "WLD",
     "j_c", "cmdty", "kg_per_day", "nutrient_value_per_kg", "nutrient_value",
-    "Nutrients", "total_nutrient", "RNI",
+    "Nutrients", "total_nutrient", "RNI", "share", "pop", "total", "cty",
+    "ader_cty", "ader_reg",
     # pathway analysis
     "thr", "hits_target", "n_hits", "n_scenarios", "pct_hits",
     "outcome", "cover", "rule", "cover_num", "total_cover", "n_rules", "rules",

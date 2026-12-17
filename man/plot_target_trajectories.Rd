@@ -9,8 +9,9 @@ plot_target_trajectories(
   value_col,
   threshold = NULL,
   threshold_col = NULL,
+  upper = NULL,
   regions = c(b4t_regions, "WLD"),
-  b4t_show = c("all", "own"),
+  b4t_show = c("all", "own", "cg6"),
   ref_value = NULL,
   ref_label = "reference",
   baseline_id = crio_baseline_id,
@@ -33,10 +34,14 @@ plot_target_trajectories(
 \item{threshold, threshold_col}{Fixed or dynamic target. A dynamic target
 follows the baseline's values over time.}
 
+\item{upper}{Optional fixed ceiling of a band target, drawn as a second
+dashed line.}
+
 \item{regions}{Region codes: CG regions and/or countries (e.g. \code{c("NGA", "IND")}).}
 
 \item{b4t_show}{\code{"all"}: all 7 B4T runs; \code{"own"}: B4T in the panel's own CG
-region + B4T in all CG regions.}
+region + B4T in all CG regions; \code{"cg6"}: only the run with B4T in all six
+CG regions (labelled "B4T in only CG6").}
 
 \item{ref_value}{Optional extra horizontal reference line (dotted), e.g.
 the RNI when the target is a multiple of it.}
@@ -62,7 +67,8 @@ A ggplot.
 Line figure over time, one panel per region. Bands show the range across
 GCMs for each pathway (SSP x RCP, climate ensemble); the black line is the
 baseline; coloured lines are the B4T runs built on the baseline (same SSP,
-GCM and RCP); the dashed line is the target.
+GCM and RCP); the dashed line is the target (two dashed lines for a band
+target: floor and ceiling).
 }
 \details{
 Note: if all GCMs give the same value (e.g. hunger at the model's floor),

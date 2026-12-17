@@ -9,7 +9,8 @@ build_pathway_analysis(
   value_col,
   threshold = NULL,
   threshold_col = NULL,
-  direction = c("below", "above"),
+  direction = c("below", "above", "band"),
+  upper = NULL,
   target_year = 2050,
   predictors = c("pathway", "warming")
 )
@@ -24,7 +25,10 @@ build_pathway_analysis(
 \item{threshold_col}{Column with a region/year-specific target (dynamic
 target, e.g. \code{"minKCAL"} or \code{"ader"}). Use instead of \code{threshold}.}
 
-\item{direction}{\code{"below"}: hitting means value < target; \code{"above"}: value > target.}
+\item{direction}{\code{"below"}: hitting means value < target; \code{"above"}: value > target;
+\code{"band"}: target (floor) <= value <= \code{upper}.}
+
+\item{upper}{Fixed ceiling of a \code{"band"} target.}
 
 \item{target_year}{Year evaluated.}
 

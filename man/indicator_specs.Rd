@@ -4,7 +4,13 @@
 \alias{indicator_specs}
 \title{Indicator specifications}
 \usage{
-indicator_specs(fulldata, nut_threshold = 1.5, water_threshold = 1)
+indicator_specs(
+  fulldata,
+  nut_threshold = 1.5,
+  water_threshold = 1,
+  calorie_ceiling = 2500,
+  calorie_floor = c("ADER", "MDER")
+)
 }
 \arguments{
 \item{fulldata}{Output of \code{\link[=load_crio_data]{load_crio_data()}}.}
@@ -12,6 +18,16 @@ indicator_specs(fulldata, nut_threshold = 1.5, water_threshold = 1)
 \item{nut_threshold}{Nutrient adequacy target as a multiple of the RNI.}
 
 \item{water_threshold}{Target for blue water use relative to 2025.}
+
+\item{calorie_ceiling}{Ceiling of the calorie band (\code{CALORIES-BAND}), in
+kcal per person per day.}
+
+\item{calorie_floor}{Floor of the calorie band: each country's average
+(\code{"ADER"}, default) or minimum (\code{"MDER"}) dietary energy requirement.
+The floor is capped at \code{calorie_ceiling}, because ADER (observed or
+extended by trend, see \code{\link[=get_ader]{get_ader()}}) is above 2,500 kcal for a few
+countries; \code{CALORIES-ADER} keeps the uncapped values. Regional aggregates
+have a population-weighted ADER (see \code{\link[=add_regional_ader]{add_regional_ader()}}) but no MDER.}
 }
 \value{
 A named list of specs. The names of the non-nutrient indicators are
@@ -24,7 +40,8 @@ loop.
 }
 \details{
 Each entry has: \code{df}, \code{value_col}, \code{threshold} or \code{threshold_col},
-\code{direction} (\code{"below"} or \code{"above"} the target is good), \code{label},
-optional \code{short_label}, \code{labeller} (axis labels) and \code{delta_labeller}
+\code{direction} (\code{"below"} or \code{"above"} the target is good, or \code{"band"}: good is
+from the target, as the floor, up to \code{upper}, the ceiling), \code{label},
+\code{target_label} (the target in words, shown on maps), optional \code{short_label}, \code{labeller} (axis labels) and \code{delta_labeller}
 (absolute change vs baseline; shares in percentage points).
 }

@@ -6,25 +6,39 @@
 \usage{
 get_nutrient_adequacy(
   foodavail,
-  nutrients_gdx,
+  nutrients_gdx = crio_nutrients_gdx(),
   mapping = "mappingCG6.xlsx",
   rni = rni_lookup,
   aquatic = aquatic_nutrient_per_kg,
-  exclude = exclude_cmdty
+  exclude = exclude_cmdty,
+  aquatic_shares = NULL,
+  aquatic_source = c("gdx", "placeholder"),
+  aquatic_name = "ASF-Aquatic Food"
 )
 }
 \arguments{
 \item{foodavail}{Output of \code{\link[=get_foodavail]{get_foodavail()}}.}
 
-\item{nutrients_gdx}{Path to \code{Nutrients_per_kg.gdx}.}
+\item{nutrients_gdx}{Path to \code{Nutrients_per_kg.gdx}. Defaults to the copy shipped
+with CRIO (see \code{\link[=crio_nutrients_gdx]{crio_nutrients_gdx()}}).}
 
 \item{mapping}{GFSir mapping file name (commodity mapping from its \code{crops} sheet).}
 
 \item{rni}{RNI table (default \link{rni_lookup}).}
 
-\item{aquatic}{Aquatic nutrient values (default \link{aquatic_nutrient_per_kg}).}
+\item{aquatic}{Placeholder aquatic nutrient values (default \link{aquatic_nutrient_per_kg}).}
 
 \item{exclude}{Commodities to exclude (default \link{exclude_cmdty}).}
+
+\item{aquatic_shares}{Output of \code{\link[=get_aquatic_shares]{get_aquatic_shares()}}. If \code{NULL}, the
+aquatic row is split equally over the species in \code{aquatic} (with a
+warning), i.e. a simple average of their nutrient contents.}
+
+\item{aquatic_source}{\code{"gdx"} (default) to use the aquatic values in
+\code{Nutrients_per_kg.gdx} where available, or \code{"placeholder"} to use
+\code{aquatic} for every species.}
+
+\item{aquatic_name}{Name of the aggregated aquatic row in \code{foodavail}.}
 }
 \value{
 One row per region x year x scenario x nutrient with
@@ -33,9 +47,17 @@ One row per region x year x scenario x nutrient with
 \description{
 Food availability (kg/person/day) x nutrient content per kg, summed over
 commodities, divided by the RNI. Nutrient contents come from the Hunger
-model's \code{Nutrients_per_kg.gdx} (country-specific) plus
-\link{aquatic_nutrient_per_kg} placeholders for aquatic foods.
+model's \code{Nutrients_per_kg.gdx} (country-specific); a copy ships with CRIO,
+see \code{\link[=crio_nutrients_gdx]{crio_nutrients_gdx()}}.
 }
 \details{
+Aquatic foods are handled by species. \code{\link[=get_foodavail]{get_foodavail()}} returns a single
+\code{"ASF-Aquatic Food"} row; it is split into species with \code{aquatic_shares}
+and each species is multiplied by its own nutrient content. Species
+contents are taken from \code{Nutrients_per_kg.gdx}, where they are stored under
+older codes (see \link{aquatic_gdx_codes}); \link{aquatic_nutrient_per_kg}
+placeholders are used only for species the GDX does not cover, or for all
+species with \code{aquatic_source = "placeholder"}.
+
 This is nutrient supply, not intake.
 }

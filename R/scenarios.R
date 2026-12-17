@@ -6,25 +6,41 @@
 #' `CG6` = all CG regions). Any SSP (1-5), GCM and RCP is picked up; you can
 #' also pass your own vector of files to the readers instead.
 #'
+#' File names may carry a model-linkage prefix ending in `_`, e.g.
+#' `GLB_SSP3-MRI-370-379` for GLOBE-linked runs. The prefix is only part of
+#' the file name: [scenario_id()] drops it, so ids, pathways and plots are the
+#' same as for unprefixed runs.
+#'
 #' @param scendir Folder with scenario GDX files.
 #' @param include_nocc Keep `NoCC` (no climate change) runs. Default `FALSE`.
 #'
 #' @return Character vector of full file paths.
 #' @export
 list_scenarios <- function(scendir, include_nocc = FALSE) {
-    f <- list.files(scendir, pattern = "^SSP[1-5]-.*\\.gdx$", full.names = TRUE)
-    if (!include_nocc) f <- grep(pattern = "NoCC", x = f, invert = TRUE, value = TRUE)
+    f <- list.files(scendir, pattern = "^([A-Za-z0-9]+_)?SSP[1-5]-.*\\.gdx$", full.names = TRUE)
+    if (!include_nocc) f <- f[!grepl("NoCC", basename(f))]
+    dup <- unique(scenario_id(f)[duplicated(scenario_id(f))])
+    if (length(dup) > 0) {
+        stop("Same scenario with and without a prefix in ", scendir, ": ",
+             paste(dup, collapse = ", "), ". Pass your own vector of files instead.")
+    }
     f
+}
+
+# Model-linkage prefix in front of the SSP, e.g. "GLB_" in "GLB_SSP3-MRI-370-379"
+strip_scenario_prefix <- function(x) {
+    sub("^[A-Za-z0-9]+_(?=SSP[1-5])", "", x, perl = TRUE)
 }
 
 #' Scenario id from a GDX file path
 #'
 #' @param gdx GDX file path(s).
 #'
-#' @return File name without folder and `.gdx` extension.
+#' @return File name without folder, `.gdx` extension and model-linkage
+#'   prefix (`GLB_SSP3-MRI-370-379.gdx` -> `SSP3-MRI-370-379`).
 #' @export
 scenario_id <- function(gdx) {
-    sub("\\.gdx$", "", basename(gdx))
+    strip_scenario_prefix(sub("\\.gdx$", "", basename(gdx)))
 }
 
 #' Climate run matching a scenario
@@ -57,6 +73,8 @@ read_scenarios <- function(files, fun, ...) {
         message("Reading ", basename(i))
         tmp <- fun(gdx = i, ...)
         tmp$id <- scenario_id(i)
+        # GFSir parses ssp from the file name, so a prefix lands there ("GLB_SSP3")
+        if ("ssp" %in% names(tmp)) tmp$ssp <- strip_scenario_prefix(tmp$ssp)
         tmp
     })
     data.table::rbindlist(l = tmplist)
@@ -168,6 +186,28 @@ select_scenarios <- function(fulldata, ssp = NULL, rcp = NULL, gcm = NULL,
             if (col %in% names(df)) df <- filter(df, .data[[col]] %in% keep[[col]])
         }
         df
+    })
+}
+
+#' Drop regions from all datasets
+#'
+#' Removes the rows of the given regions (countries) from every element of
+#' `fulldata`, so they are left out of all figures and tables. Works on loaded
+#' data, so no GDX re-read is needed.
+#'
+#' Regional aggregates computed by GFSir (CG regions, `WLD`) are not
+#' recalculated and still include the dropped countries.
+#'
+#' @param fulldata Output of [load_crio_data()].
+#' @param regions Region codes to drop. Default `"GRL"` (Greenland).
+#'
+#' @return `fulldata` without those regions.
+#' @export
+drop_regions <- function(fulldata, regions = "GRL") {
+    if (length(regions) == 0) return(fulldata)
+    lapply(fulldata, function(df) {
+        if (!is.data.frame(df) || !"region" %in% names(df)) return(df)
+        filter(df, !region %in% regions)
     })
 }
 
